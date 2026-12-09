@@ -1,3 +1,28 @@
+<?php
+include "db.php";
+
+$id = (int)$_GET['id'];
+
+$sql = "SELECT l.id, l.reason, l.time_out, l.time_in, l.status,
+               s.id AS student_id, s.first_name, s.last_name,
+               p.pass_number,
+               TIMESTAMPDIFF(MINUTE, l.time_out, COALESCE(l.time_in, NOW())) AS mins
+        FROM pass_logs l
+        JOIN students s ON l.student_id = s.id
+        JOIN passes p ON l.pass_id = p.id
+        WHERE l.id = $id";
+$result = mysqli_query($conn, $sql);
+
+if (mysqli_num_rows($result) == 0) {
+    die("Pass slip not found. <a href='index.php'>Back to dashboard</a>");
+}
+$slip = mysqli_fetch_assoc($result);
+$name = htmlspecialchars($slip['first_name'] . " " . $slip['last_name']);
+
+$date_out = date("F d, Y", strtotime($slip['time_out']));
+$time_out = date("h:i A", strtotime($slip['time_out']));
+$time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
+?>
 <!DOCTYPE html>
 <html>
 <head>
