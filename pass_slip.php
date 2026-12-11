@@ -19,8 +19,11 @@ if (mysqli_num_rows($result) == 0) {
 $slip = mysqli_fetch_assoc($result);
 $name = htmlspecialchars($slip['first_name'] . " " . $slip['last_name']);
 
+$is_active = ($slip['status'] == 'active');
+
 $date_out = date("F d, Y", strtotime($slip['time_out']));
 $time_out = date("h:i A", strtotime($slip['time_out']));
+$date_in  = $slip['time_in'] ? date("F d, Y", strtotime($slip['time_in'])) : "";
 $time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
 ?>
 <!DOCTYPE html>
@@ -28,7 +31,6 @@ $time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
 <head>
 <title>Excuse Slip</title>
 <style>
-    /* Hide these when printing */
     @media print {
         .no-print { display: none; }
     }
@@ -71,9 +73,16 @@ $time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
             <td>Time Out:</td>
             <td class="line"><?php echo $time_out; ?></td>
         </tr>
+
+        <?php if (!$is_active) { ?>
+        <!-- Only shown on returned slips -->
+        <tr>
+            <td>Date In:</td>
+            <td class="line"><?php echo $date_in; ?></td>
+        </tr>
         <tr>
             <td>Time In:</td>
-            <td class="line"><?php echo $time_in; ?>&nbsp;</td>
+            <td class="line"><?php echo $time_in; ?></td>
         </tr>
         <tr>
             <td>Minutes Out:</td>
@@ -83,6 +92,7 @@ $time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
             <td>Status:</td>
             <td class="line"><b><?php echo strtoupper($slip['status']); ?></b></td>
         </tr>
+        <?php } ?>
     </table>
 
     <br><br>
@@ -106,7 +116,7 @@ $time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
 <br>
 
 <div class="no-print">
-    <?php if ($slip['status'] == 'active') { ?>
+    <?php if ($is_active) { ?>
         <form method="POST" action="return.php" style="display:inline">
             <input type="hidden" name="log_id" value="<?php echo $slip['id']; ?>">
             <button type="submit">I'm Back - Return Pass</button>
