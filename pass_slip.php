@@ -119,7 +119,7 @@ $time_in  = $slip['time_in'] ? date("h:i A", strtotime($slip['time_in'])) : "";
     <?php if ($is_active) { ?>
         <form method="POST" action="return.php" style="display:inline">
             <input type="hidden" name="log_id" value="<?php echo $slip['id']; ?>">
-            <button type="submit">I'm Back - Return Pass</button>
+            <button type="submit"> Return Pass</button>
         </form>
     <?php } else { ?>
         <p>This pass has been returned and is available again.</p>
